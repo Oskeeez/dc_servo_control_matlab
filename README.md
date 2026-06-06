@@ -1,6 +1,6 @@
 # Servo Motor Control Design
 
-**Unit:** EGB345 — Control Systems, QUT  
+**Unit:** EGB345: Control & Dynamic Systems, QUT  
 **Language:** MATLAB  
 **Topic:** Proportional gain design, root locus, lead compensator, pole sensitivity analysis  
 
