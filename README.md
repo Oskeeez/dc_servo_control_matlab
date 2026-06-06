@@ -1,62 +1,23 @@
-# Servo Motor Control Design
+# dc-servo-control-matlab
 
-**Unit:** EGB345 — Control Systems, QUT  
-**Language:** MATLAB  
-**Topic:** Proportional gain design, root locus, lead compensator, pole sensitivity analysis  
+Closed-loop controller design for a DC servo motor system, modelled and validated in MATLAB. Covers proportional gain selection, robustness testing across plant variants, and lead compensator design - with the compensator achieving roughly half the settling time of the baseline proportional controller.
 
-MATLAB scripts for modelling and designing a closed-loop controller for a DC servo motor system. Covers proportional gain selection, root locus analysis, lead compensator design, and robustness testing under model mismatch.
+## What was built
 
----
+Starting from a second-order plant model (parameters identified from a prior system identification lab), the work progressed through four stages:
 
-## System Model
+**Proportional gain design**
+Gain selected via root locus to meet a 5% overshoot specification. The root locus was used to place closed-loop poles on the required damping line, giving a gain of K = 2.183. Step responses were plotted for overdamped, designed, and underdamped gain values to validate the selection.
 
-The open-loop plant is a second-order servo system:
+**Extra pole robustness**
+A third pole was introduced at two locations - one fast (10x the plant's natural pole) and one slow (2x). A new gain was designed for each variant. Six cross-validation cases then applied each gain to the wrong plant to quantify how sensitive performance is to model mismatch.
 
-```
-         Km
-G(s) = ──────────
-        s(s + α)
-```
-
-Parameters identified from a prior system identification lab:
-- `Km = 6.334` (motor gain constant)
-- `α = 5.130` (damping/back-EMF pole)
-
----
-
-## What's in `servocontrol.m`
-
-The script is structured as a series of MATLAB sections (`%%`), each addressing a design task:
-
-| Section | Content |
-|---------|---------|
-| **Task 1** | Open-loop step response; closed-loop step response for K = 1 and K = 2.183 |
-| **Gain comparison** | Overlay plot of overdamped (K = 0.22), designed (K = 2.18), and underdamped (K = 4.37) responses |
-| **Root locus (fast pole)** | Root locus with extra pole at β = 10α; damping ratio line for 5% overshoot (ζ = 0.69) |
-| **Root locus (slow pole)** | Root locus with extra pole at β = 2α |
-| **Task 3 step responses** | Closed-loop step responses for fast-pole and slow-pole systems at their respective design gains |
-| **Mismatch analysis** | 6 cross-validation cases — apply each designed gain to the "wrong" plant to quantify sensitivity |
-| **Task 4 — Lead compensator** | Pole-zero cancellation lead compensator design; target: halve settling time relative to Task 1 |
-
----
-
-## Design Approach
-
-**Proportional gain (Task 1):**  
-Target overshoot ≤ 5% → ζ = 0.69 → θ = 46.4°. Gain K = 2.183 chosen via root locus to place closed-loop poles on the ζ = 0.69 damping line.
-
-**Extra pole robustness (Task 3):**  
-A third pole (β = 10α fast, β = 2α slow) was added to test whether the Task 1 gain still meets spec. A new gain was designed for each case. The 6 mismatch cross-tests measure how much performance degrades when gains are misapplied between plant models.
-
-**Lead compensator (Task 4):**  
-Zero placed at s = −α (pole-zero cancellation of the dominant plant pole), compensator pole at s = −10, gain K = 8.18 selected to maintain ζ = 0.69 at roughly half the original settling time.
-
----
+**Lead compensator**
+A lead compensator was designed targeting half the settling time of the Task 1 controller while maintaining the same overshoot spec. The compensator zero was placed to cancel the dominant plant pole, with the compensator pole and gain selected via root locus. The resulting closed-loop response met both targets.
 
 ## Requirements
 
 - MATLAB R2020a or later
-- Control System Toolbox (for `tf`, `feedback`, `step`, `rlocus`, `stepinfo`, `sgrid`)
+- Control System Toolbox
 
-Run by opening `servocontrol.m` in MATLAB and executing sections individually with Ctrl+Enter, or running the full script.
-
+Run `servocontrol.m` section by section with Ctrl+Enter, or execute the full script.
